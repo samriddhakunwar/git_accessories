@@ -416,6 +416,110 @@ a6e90ce  added new git tool
 | `--conventional` | Require the Conventional Commits format. |
 | `--json` | Print flagged commits as JSON. |
 
+### `git_stars.py` — Repo Leaderboard
+
+Ranks your public repositories by **stars, forks or open issues** and prints the totals, so you can see which projects people actually use. Forks are skipped by default. **Read-only.**
+
+**Example output:**
+```
+🏆 samriddhakunwar's repos by stars
+
+  #  Repo                     Stars  Forks  Issues
+  1  MonkeyPoseWithOpenCV         2      0       0
+  2  windowsXpPortfolio           2      0       0
+  3  Cat_assistant                1      0       0
+     ...and 34 more (use --top 0 to list all)
+
+📊 Totals across 39 repos: ⭐ 8  🍴 0  🐛 0 open issues/PRs
+💡 33 repos with no stars yet — a README and topics help people find them.
+```
+
+**Flags:**
+
+| Flag | Description |
+|------|-------------|
+| `--sort stars\|forks\|issues` | Ranking column (default: `stars`). |
+| `--top N` | Repos to show (default: 15, `0` = all). |
+| `--include-forks` | Include forked repositories (skipped by default). |
+| `--json` | Print the full ranking as JSON. |
+
+### `git_branches.py` — Branch Cleanup Helper
+
+Lists the **local branches** of a repo that can probably go: **already merged** into the base branch, **upstream deleted** on the remote, or **no commits in 90 days**. The base is origin's default branch, falling back to `main`/`master`. The current branch and the base are never listed. **It never deletes anything:** it prints the commands for you to run, `-d` for merged branches and `-D` (check first) for the rest. No token needed.
+
+> Run `git fetch --prune` first so deleted upstreams show up as "upstream deleted".
+
+**Example output:**
+```
+🌿 3 of 7 branches could be cleaned up (base: main)
+
+   feat/git-banner  merged
+   fix/old-typo     upstream deleted
+   experiment       stale (143d)
+
+🧹 Safe to delete (already merged):
+   git branch -d feat/git-banner
+
+⚠️  Not merged into main, check before deleting with -D:
+   git branch -D fix/old-typo experiment
+```
+
+**Flags:**
+
+| Flag | Description |
+|------|-------------|
+| `PATH` | Repo to check (default: current folder). |
+| `--base NAME` | Base branch to compare against. |
+| `--days N` | Days without commits before a branch counts as stale (default: 90). |
+| `--json` | Print results as JSON. |
+
+### `git_authors.py` — Contributor Leaderboard
+
+Shows who wrote a local repo: **commits, lines added and lines removed per author**, with each author's share of commits. It honors `.mailmap`, so you can merge an author's duplicate names. Merge commits are skipped. No token needed.
+
+**Example output:**
+```
+👥 3 contributors, 43 commits
+
+   Author               Commits   Share     Added   Removed
+   github-actions[bot]       26   60.5%       +83       -61
+   Samriddha kunwar          14   32.6%     +2222       -78
+   samriddha                  3    7.0%      +163        -0
+```
+
+**Flags:**
+
+| Flag | Description |
+|------|-------------|
+| `PATH` | Repo to check (default: current folder). |
+| `--since DATE` | Only commits after this date, e.g. `2026-01-01` or `"6 months ago"`. |
+| `--top N` | Authors to show (default: 10, `0` = all). |
+| `--json` | Print results as JSON. |
+
+### `git_bigfiles.py` — Biggest Files in History
+
+Finds the **largest files ever committed** to a local repo, across all branches and tags, and marks the ones **already deleted from HEAD**. Those still make every clone bigger, and only a history rewrite (e.g. [`git filter-repo`](https://github.com/newren/git-filter-repo)) removes them. **Read-only.** No token needed.
+
+**Example output:**
+```
+📦 Largest files in the history of .
+
+     48.2 MB  data/raw_dump.csv  🗑️ deleted, still in history
+      1.3 MB  assets/hero.png
+     21.1 KB  README.md
+
+💡 1 of these is deleted but still in every clone (48.2 MB). git filter-repo can purge them (rewrites history).
+```
+
+**Flags:**
+
+| Flag | Description |
+|------|-------------|
+| `PATH` | Repo to check (default: current folder). |
+| `--top N` | Files to show (default: 10). |
+| `--min-kb N` | Only files of at least N KB. |
+| `--json` | Print results as JSON. |
+
 ---
 
 ## 🚀 Getting Started
@@ -464,6 +568,10 @@ python git_recent.py                   # or: --limit 100, --json
 python git_starred.py                  # or: --lang Python, --json
 python git_local.py D:/projects        # or: --all, --depth 5 (no token needed)
 python git_msglint.py                  # or: --range origin/main..HEAD --conventional (no token needed)
+python git_stars.py                    # or: --sort forks, --top 0, --json
+python git_branches.py                 # or: --base develop --days 30 (no token needed)
+python git_authors.py                  # or: --since "6 months ago" (no token needed)
+python git_bigfiles.py                 # or: --top 25 --min-kb 500 (no token needed)
 ```
 
 ---
@@ -496,6 +604,11 @@ git_accessories/
 ├── git_local.py     # Local repos with uncommitted/unpushed work
 ├── git_msglint.py   # Commit message linter
 ├── test_git_new_tools.py  # Checks for git_recent, git_local and git_msglint
+├── git_stars.py     # Repo leaderboard by stars, forks or issues
+├── git_branches.py  # Merged, orphaned and stale local branches
+├── git_authors.py   # Contributor leaderboard for a repo
+├── git_bigfiles.py  # Largest files in a repo's history
+├── test_git_repo_tools.py  # Checks for git_branches, git_authors and git_bigfiles
 ├── banner.svg       # Generated stats card (updated by the workflow)
 ├── .github/
 │   └── workflows/
