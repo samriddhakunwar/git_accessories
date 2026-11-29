@@ -321,6 +321,101 @@ portfolio        v2.0      9d ago  ✓ up to date
 | `--include-forks` | Include forked repositories (skipped by default). |
 | `--json` | Print results as JSON (progress lines go to stderr, so stdout stays pipeable). |
 
+### `git_recent.py` — Recent Activity Feed
+
+Prints your recent **public GitHub activity** (pushes, PRs, issues, comments, stars, forks, releases...) as a compact feed, newest first. GitHub keeps up to 300 events from the last 90 days. **Read-only.**
+
+**Example output:**
+```
+📰 Recent activity for samriddhakunwar
+
+  2h  ⬆️  pushed to samriddhakunwar/git_accessories:main
+  1d  🔀  merged PR samriddhakunwar/portfolio#7
+  3d  ⭐  starred psf/requests
+  5d  🏷️  released v1.2 of samriddhakunwar/git_accessories
+```
+
+**Flags:**
+
+| Flag | Description |
+|------|-------------|
+| `--limit N` | Number of events to show (default: 30, max 300). |
+| `--json` | Print events as JSON (warnings go to stderr, so stdout stays pipeable). |
+
+### `git_starred.py` — Your Stars, Organized
+
+Fetches every repository **you've starred** and shows which languages you star most, plus the most popular repos among your stars. **Read-only.**
+
+**Example output:**
+```
+⭐ samriddhakunwar has starred 84 repos
+
+By language:
+   Python      █████████████████████████  31
+   TypeScript  ████████████░░░░░░░░░░░░░  15
+   Go          ██████░░░░░░░░░░░░░░░░░░░   8
+
+Most popular in your stars:
+   231,402  freeCodeCamp/freeCodeCamp
+    52,118  psf/requests
+```
+
+**Flags:**
+
+| Flag | Description |
+|------|-------------|
+| `--lang NAME` | List your starred repos in one language (case-insensitive), most stars first. |
+| `--top N` | Languages and repos to show (default: 10). |
+| `--json` | Print the starred repos as JSON. |
+
+### `git_local.py` — Local Repos Check-up
+
+Scans a folder on **your machine** for git repositories and lists the ones that need attention: **uncommitted changes, unpushed or unpulled commits, stashes, no upstream branch,** or an **upstream that was deleted**. It runs `git` locally, so no token or API calls. It never fetches, so ahead/behind is as of your last `git fetch`. Hidden folders, `node_modules`, `venv`, `dist` and `build` are skipped. Exits `1` if any repo needs attention.
+
+**Example output:**
+```
+🗂️  13 repos under D:\projects, 4 need attention
+
+⚠️  git_accessories      main    2 uncommitted, 3 unpushed
+⚠️  internsathi_project  main    1 unpushed
+⚠️  portfolio-website    master  83 uncommitted, no upstream
+⚠️  pandu                main    1 stash
+```
+
+**Flags:**
+
+| Flag | Description |
+|------|-------------|
+| `ROOT` | Folder to scan (default: current folder). |
+| `--depth N` | Max folder depth to search (default: 3). |
+| `--all` | Also list clean repos. |
+| `--json` | Print results as JSON. |
+
+### `git_msglint.py` — Commit Message Linter
+
+Checks the **commit messages** of a local repo for common problems: subjects over 72 or under 10 characters, a trailing period, no blank line between subject and body, leftover `fixup!`/`squash!`/WIP commits and, with `--conventional`, the [Conventional Commits](https://www.conventionalcommits.org) format. Merge commits are skipped. No token needed. Exits `1` if anything is flagged, so it can gate CI.
+
+**Example output:**
+```
+📝 2 of 30 commits have message issues
+
+36e16aa  fixed
+         - subject too short to be useful
+         - not a Conventional Commit (type(scope): subject)
+a6e90ce  added new git tool
+         - not a Conventional Commit (type(scope): subject)
+```
+
+**Flags:**
+
+| Flag | Description |
+|------|-------------|
+| `PATH` | Repo to check (default: current folder). |
+| `-n N` | Number of recent commits to check (default: 50). |
+| `--range A..B` | Check a revision range instead, e.g. `origin/main..HEAD` for just your branch. |
+| `--conventional` | Require the Conventional Commits format. |
+| `--json` | Print flagged commits as JSON. |
+
 ---
 
 ## 🚀 Getting Started
@@ -365,6 +460,10 @@ python git_banner.py                   # or: --theme light --output card.svg --n
 python git_followers.py                # or: --show-all, --history, --json
 python git_inbox.py                    # or: --prs, --min-age 30, --json
 python git_releases.py                 # or: --include-forks, --json
+python git_recent.py                   # or: --limit 100, --json
+python git_starred.py                  # or: --lang Python, --json
+python git_local.py D:/projects        # or: --all, --depth 5 (no token needed)
+python git_msglint.py                  # or: --range origin/main..HEAD --conventional (no token needed)
 ```
 
 ---
@@ -392,6 +491,11 @@ git_accessories/
 ├── git_inbox.py     # Open issues and PRs across your repos
 ├── test_git_inbox.py  # Checks for git_inbox.simplify
 ├── git_releases.py  # Commits since each repo's latest release
+├── git_recent.py    # Recent public activity feed
+├── git_starred.py   # Repos you've starred, by language
+├── git_local.py     # Local repos with uncommitted/unpushed work
+├── git_msglint.py   # Commit message linter
+├── test_git_new_tools.py  # Checks for git_recent, git_local and git_msglint
 ├── banner.svg       # Generated stats card (updated by the workflow)
 ├── .github/
 │   └── workflows/
